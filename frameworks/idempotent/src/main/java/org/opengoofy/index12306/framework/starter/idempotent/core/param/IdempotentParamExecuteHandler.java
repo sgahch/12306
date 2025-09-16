@@ -35,6 +35,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 /**
  * 基于方法参数验证请求幂等性
  * 公众号：马丁玩编程，回复：加群，添加马哥微信（备注：12306）获取项目资料
+ * 按场景选逻辑，生成键 + 查缓存
  */
 @RequiredArgsConstructor
 public final class IdempotentParamExecuteHandler extends AbstractIdempotentExecuteHandler implements IdempotentParamService {
@@ -85,6 +86,7 @@ public final class IdempotentParamExecuteHandler extends AbstractIdempotentExecu
         IdempotentContext.put(LOCK, lock);
     }
 
+    //key 的后续释放
     @Override
     public void postProcessing() {
         RLock lock = null;

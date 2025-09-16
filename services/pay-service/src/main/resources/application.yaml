@@ -10,7 +10,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: 127.0.0.1:8848
+        server-addr: 192.168.182.128:8848
       password: nacos
       username: nacos
     sentinel:
@@ -22,7 +22,6 @@ spring:
       host: 127.0.0.1
       port: 6379
       password: 123456
-
 rocketmq:
   name-server: 127.0.0.1:9876
   producer:

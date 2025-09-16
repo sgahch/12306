@@ -17,7 +17,9 @@
 
 package org.opengoofy.index12306.biz.ticketservice.controller;
 
+
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.opengoofy.index12306.biz.ticketservice.dto.req.RegionStationQueryReqDTO;
 import org.opengoofy.index12306.biz.ticketservice.dto.resp.RegionStationQueryRespDTO;
 import org.opengoofy.index12306.biz.ticketservice.dto.resp.StationQueryRespDTO;
@@ -31,10 +33,10 @@ import java.util.List;
 
 /**
  * 地区以及车站查询控制层
- * 公众号：马丁玩编程，回复：加群，添加马哥微信（备注：12306）获取项目资料
  */
 @RestController
 @RequiredArgsConstructor
+@Slf4j
 public class RegionStationController {
 
     private final RegionStationService regionStationService;
@@ -47,11 +49,11 @@ public class RegionStationController {
         return Results.success(regionStationService.listRegionStation(requestParam));
     }
 
-    /**
-     * 查询车站站点集合信息
-     */
     @GetMapping("/api/ticket-service/station/all")
     public Result<List<StationQueryRespDTO>> listAllStation() {
-        return Results.success(regionStationService.listAllStation());
+        log.info("listAllStation 被调用");
+        List<StationQueryRespDTO> list = regionStationService.listAllStation();
+        log.info("查询结果条数：{}", list.size());
+        return Results.success(list);
     }
 }

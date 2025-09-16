@@ -69,18 +69,30 @@ public class TrainStationTests {
             StationDO startRegionDO = stationMapper.selectOne(Wrappers.lambdaQuery(StationDO.class).eq(StationDO::getName, key));
             trainStationDO.setStartRegion(startRegionDO.getRegionName());
             trainStationDO.setStationId(startRegionDO.getId());
+
             Object arrival = val.get("arrival");
             if (arrival != null) {
                 StationDO endRegionDO = stationMapper.selectOne(Wrappers.lambdaQuery(StationDO.class).eq(StationDO::getName, arrival.toString()));
-                trainStationDO.setEndRegion(endRegionDO.getRegionName());
-                trainStationDO.setArrival(arrival.toString());
+                if (endRegionDO != null) {
+                    trainStationDO.setEndRegion(endRegionDO.getRegionName());
+                    trainStationDO.setArrival(arrival.toString());
+                } else {
+                    throw new IllegalArgumentException("未找到名为 '" + arrival + "' 的车站信息");
+                }
+            } else {
+                // 如果到达站为 null，表示这是终点站，无需设置 endRegion 和 arrival
+                trainStationDO.setEndRegion(null);
+                trainStationDO.setArrival(null);
             }
+
             trainStationDO.setArrivalTime(DateUtil.parse(val.get("arrival_time").toString()));
             trainStationDO.setDepartureTime(DateUtil.parse(val.get("departure_time").toString()));
+
             Object stopoverTime = val.get("stopover_time");
             if (stopoverTime != null) {
                 trainStationDO.setStopoverTime(Integer.parseInt(stopoverTime.toString()));
             }
+
             trainStationDO.setCreateTime(new Date());
             trainStationDO.setUpdateTime(new Date());
             trainStationDO.setDelFlag(0);

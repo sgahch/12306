@@ -55,7 +55,9 @@ public class TokenValidateGatewayFilterFactory extends AbstractGatewayFilterFact
         return (exchange, chain) -> {
             ServerHttpRequest request = exchange.getRequest();
             String requestPath = request.getPath().toString();
+            // 如果不在黑名单，直接放行，不做任何 Token 校验
             if (isPathInBlackPreList(requestPath, config.getBlackPathPre())) {
+                // 从请求头拿 Authorization，解析 Token，校验是否有效，无效则返回 401
                 String token = request.getHeaders().getFirst("Authorization");
                 // TODO 需要验证 Token 是否有效，有可能用户注销了账户，但是 Token 有效期还未过
                 UserInfoDTO userInfo = JWTUtil.parseJwtToken(token);
@@ -64,21 +66,24 @@ public class TokenValidateGatewayFilterFactory extends AbstractGatewayFilterFact
                     response.setStatusCode(HttpStatus.UNAUTHORIZED);
                     return response.setComplete();
                 }
-
+                // 如果token验证通过，则将用户信息传递给下游服务
                 ServerHttpRequest.Builder builder = exchange.getRequest().mutate().headers(httpHeaders -> {
                     httpHeaders.set(UserConstant.USER_ID_KEY, userInfo.getUserId());
                     httpHeaders.set(UserConstant.USER_NAME_KEY, userInfo.getUsername());
                     httpHeaders.set(UserConstant.REAL_NAME_KEY, URLEncoder.encode(userInfo.getRealName(), StandardCharsets.UTF_8));
-                    if (Objects.equals(requestPath, DELETION_PATH)) {
+                    if (Objects.equals(requestPath, DELETION_PATH)) {//如果是注销用户，则需要传递 Token
                         httpHeaders.set(UserConstant.USER_TOKEN_KEY, token);
                     }
                 });
+                //基于原 exchange 克隆出一个新的 ServerWebExchange，只是替换了里面的 request
                 return chain.filter(exchange.mutate().request(builder.build()).build());
             }
+
             return chain.filter(exchange);
         };
     }
 
+    // 判断是否在黑名单
     private boolean isPathInBlackPreList(String requestPath, List<String> blackPathPre) {
         if (CollectionUtils.isEmpty(blackPathPre)) {
             return false;

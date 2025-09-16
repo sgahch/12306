@@ -23,6 +23,7 @@ import org.opengoofy.index12306.framework.starter.idempotent.annotation.Idempote
 /**
  * 抽象幂等执行处理器
  * 公众号：马丁玩编程，回复：加群，添加马哥微信（备注：12306）获取项目资料
+ * 按场景选逻辑，生成键 + 查缓存
  */
 public abstract class AbstractIdempotentExecuteHandler implements IdempotentExecuteHandler {
 

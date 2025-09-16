@@ -10,12 +10,12 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: 127.0.0.1:8848
+        server-addr: 192.168.182.128:8848
       password: nacos
       username: nacos
     sentinel:
       transport:
-        dashboard: localhost:8686
+        dashboard: 192.168.182.128:8686
         port: 8719
   data:
     redis:
@@ -42,7 +42,7 @@ framework:
       value-time-unit: days
 
 rocketmq:
-  name-server: 127.0.0.1:9876
+  name-server: 192.168.182.128:9876
   producer:
     group: index12306_order${unique-name:}-service_common-message-execute_pg
     send-message-timeout: 2000

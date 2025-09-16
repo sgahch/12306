@@ -43,15 +43,15 @@ public class Hippo4jThreadPoolConfiguration {
     public ThreadPoolExecutor selectSeatThreadPoolExecutor() {
         String threadPoolId = "select-seat-thread-pool-executor";
         return ThreadPoolBuilder.builder()
-                .threadPoolId(threadPoolId)
-                .threadFactory(threadPoolId)
-                .workQueue(BlockingQueueTypeEnum.SYNCHRONOUS_QUEUE)
-                .corePoolSize(24)
-                .maximumPoolSize(36)
-                .allowCoreThreadTimeOut(true)
-                .keepAliveTime(60, TimeUnit.MINUTES)
-                .rejected(new ThreadPoolExecutor.CallerRunsPolicy())
-                .dynamicPool()
+                .threadPoolId(threadPoolId)// 线程池 ID
+                .threadFactory(threadPoolId)// 线程池名称
+                .workQueue(BlockingQueueTypeEnum.SYNCHRONOUS_QUEUE)// 任务队列
+                .corePoolSize(24)// 核心线程数
+                .maximumPoolSize(36)// 最大线程数
+                .allowCoreThreadTimeOut(true)// 允许核心线程超时
+                .keepAliveTime(60, TimeUnit.MINUTES)// 线程空闲时间
+                .rejected(new ThreadPoolExecutor.CallerRunsPolicy())// 拒绝策略
+                .dynamicPool()// 动态线程池
                 .build();
     }
 }

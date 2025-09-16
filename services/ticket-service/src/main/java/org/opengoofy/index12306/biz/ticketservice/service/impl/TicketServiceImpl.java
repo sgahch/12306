@@ -131,7 +131,6 @@ import static org.opengoofy.index12306.biz.ticketservice.toolkit.DateUtil.conver
 
 /**
  * 车票接口实现
- * 公众号：马丁玩编程，回复：加群，添加马哥微信（备注：12306）获取项目资料
  */
 @Slf4j
 @Service
@@ -162,8 +161,33 @@ public class TicketServiceImpl extends ServiceImpl<TicketMapper, TicketDO> imple
     @Value("${framework.cache.redis.prefix:}")
     private String cacheRedisPrefix;
 
+    // v1 版本购票存在 4 个较为严重的问题，v2 版本相比较 v1 版本更具有业务特点以及性能，整体提升较大
+
+    /**
+     *
+     * 方法作用 : 根据条件分页查询车票
+     * 接收查询车票信息：根据用户输入的出发站、目的站、日期等条件查询可用车票。
+     * 缓存处理：使用Redis缓存来存储和查询车票信息，减少数据库访问次数，提高查询效率。
+     * 分页返回结果：将查询结果分页返回，方便前端展示和用户浏览。
+     * 实现步骤
+     * 接收请求参数：通过 TicketPageQueryReqDTO 对象接收前端传来的查询参数。
+     * 责任链校验：使用 ticketPageQueryAbstractChainContext.handler(...) 进行参数校验，如检查城市名称是否存在、出发日期是否合法等。
+     * 查询缓存查询：
+     * 首先尝试从Redis缓存中获取车站信息。
+     * 如果缓存中不存在，加锁后再次查询缓存中是否存在，防止缓存击穿。
+     * 数据库查询：
+     * 使用 stationMapper.selectList(Wrappers.emptyWrapper()) 查询所有车站信息。
+     * 构建车站映射关系 regionTrainStationMap 并更新缓存。
+     * 构建查询条件：根据请求参数构建查询条件，查询数据库获取符合条件的车票信息。
+     * 处理查询结果：
+     * 将查询结果转换为 TicketListDTO 对象列表。
+     * 查询车票价格信息并添加到结果中。
+     * 返回结果：构建 TicketPageQueryRespDTO 对象并返回，包含查询结果、分页信息等。
+     *
+     */
     @Override
     public TicketPageQueryRespDTO pageListTicketQueryV1(TicketPageQueryReqDTO requestParam) {
+        log.info("=== ticket query begin, params={}", requestParam);
         // 责任链模式 验证城市名称是否存在、不存在加载缓存以及出发日期不能小于当前日期等等
         ticketPageQueryAbstractChainContext.handler(TicketChainMarkEnum.TRAIN_QUERY_FILTER.name(), requestParam);
         StringRedisTemplate stringRedisTemplate = (StringRedisTemplate) distributedCache.getInstance();

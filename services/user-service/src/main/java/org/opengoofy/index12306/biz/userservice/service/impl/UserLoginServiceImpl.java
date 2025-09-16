@@ -91,6 +91,7 @@ public class UserLoginServiceImpl implements UserLoginService {
     private final AbstractChainContext<UserRegisterReqDTO> abstractChainContext;
     private final RBloomFilter<String> userRegisterCachePenetrationBloomFilter;
 
+    // 用户登录
     @Override
     public UserLoginRespDTO login(UserLoginReqDTO requestParam) {
         String usernameOrMailOrPhone = requestParam.getUsernameOrMailOrPhone();
@@ -136,11 +137,13 @@ public class UserLoginServiceImpl implements UserLoginService {
         throw new ServiceException("账号不存在或密码错误");
     }
 
+    // 通过 Token 检查用户是否登录
     @Override
     public UserLoginRespDTO checkLogin(String accessToken) {
         return distributedCache.get(accessToken, UserLoginRespDTO.class);
     }
 
+    //用户退出登录
     @Override
     public void logout(String accessToken) {
         if (StrUtil.isNotBlank(accessToken)) {
@@ -148,6 +151,12 @@ public class UserLoginServiceImpl implements UserLoginService {
         }
     }
 
+    /**
+     * 用户名是否存在
+     *
+     * @param username 用户名
+     * @return 用户名是否存在返回结果
+     */
     @Override
     public Boolean hasUsername(String username) {
         boolean hasUsername = userRegisterCachePenetrationBloomFilter.contains(username);
@@ -158,10 +167,18 @@ public class UserLoginServiceImpl implements UserLoginService {
         return true;
     }
 
+    /**
+     * 用户注册
+     *
+     * @param requestParam 用户注册入参
+     * @return 用户注册返回结果
+     */
     @Transactional(rollbackFor = Exception.class)
     @Override
     public UserRegisterRespDTO register(UserRegisterReqDTO requestParam) {
+        // 责任链模式，验证 1：参数必填 2：用户名是否已存在 3：证件号是否多次注销
         abstractChainContext.handler(UserChainMarkEnum.USER_REGISTER_FILTER.name(), requestParam);
+        // 加锁为什么放在 try 语句外？https://www.yuque.com/magestack/12306/pu52u29i6eb1c5wh
         RLock lock = redissonClient.getLock(LOCK_USER_REGISTER + requestParam.getUsername());
         boolean tryLock = lock.tryLock();
         if (!tryLock) {
@@ -211,6 +228,12 @@ public class UserLoginServiceImpl implements UserLoginService {
         return BeanUtil.convert(requestParam, UserRegisterRespDTO.class);
     }
 
+
+    /**
+     * 注销用户
+     *
+     * @param requestParam 注销用户入参
+     */
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void deletion(UserDeletionReqDTO requestParam) {

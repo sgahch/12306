@@ -22,6 +22,7 @@ spring:
           filters:
             - name: TokenValidate
               args:
+                #黑名单：blackPathPre
                 blackPathPre:
                   - /api/ticket-service/ticket/purchase
                   - /api/ticket-service/ticket/pay/query
